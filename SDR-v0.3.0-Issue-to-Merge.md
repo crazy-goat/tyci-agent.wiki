@@ -121,6 +121,13 @@ A workflow is a JSON state machine: states and named transitions, nothing more (
 }
 ```
 
+**Status of this example (v0.5.0).** This example is the v0.3.0 design. The builtin workflow in `internal/flow/builtin/issue-to-merge.json` differs in two points:
+
+1. The v0.5.0 release removes the role `merge_decision` and its state (#369). A failed `merge` or `rebase` goes to the `fixer` role. The `oracle` role then answers `goto:<state>`, `stop` or `ask`.
+2. The `default` routes changed. Most check states send `default` to `fixer`, not to `ask`. The agent states `code`, `review` and `oracle` send `default` to `ask`.
+
+The builtin file has more states than this example, for example `open_pr`, `lock`, `update`, `post_review`, `comments` and `fixer`. The builtin file is the current workflow.
+
 Notes on this example:
 
 - The plan sketch (orchestrator plan, note 10) shows `"end": {}`, `"human"` and exit codes `"0"`/`"1"` for `check_done`. v0.3.0 uses an explicit `"end": true`, a state kind `ask`, and named keys (`skip`/`go`) so reading the file does not need the script. This is a naming detail; the plan's push step is added (plan v4 review notes: "added push.sh"); `max_visits: 3` on `code` and `ci` is explicit (answer 3).
